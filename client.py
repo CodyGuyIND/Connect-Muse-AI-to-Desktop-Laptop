@@ -21,6 +21,7 @@ Examples:
   python client.py press enter
   python client.py hotkey ctrl s
   python client.py stop
+  python client.py decode-qr qr-photo.jpg   # QR photo user sent on WhatsApp
 """
 
 import argparse
@@ -53,11 +54,35 @@ def _print_json(status: int, payload: bytes) -> int:
     return 0 if status < 400 else 1
 
 
+def decode_qr(image_path: str) -> dict:
+    """Read the Connect QR from a photo the user sent (e.g. on WhatsApp).
+    Returns {host, port, token}. Needs opencv-python-headless on Muse's side;
+    if unavailable, Muse can read the QR image with its own vision instead."""
+    import cv2
+    img = cv2.imread(image_path)
+    if img is None:
+        raise ValueError(f"cannot read image: {image_path}")
+    data, _points, _ = cv2.QRCodeDetector().detectAndDecode(img)
+    if not data:
+        # try harder: grayscale + upscale
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        big = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+        data, _points, _ = cv2.QRCodeDetector().detectAndDecode(big)
+    if not data:
+        raise ValueError("no QR code found in image — ask for a clearer, straight photo")
+    info = json.loads(data)
+    if info.get("app") != "muse-desktop-connector":
+        raise ValueError("QR is not a Muse Desktop Connector QR")
+    return info
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="Muse AI PC Agent client")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("health")
+    dq = sub.add_parser("decode-qr")
+    dq.add_argument("image")
     sub.add_parser("size")
     sub.add_parser("stop")
 
@@ -90,6 +115,16 @@ def main() -> int:
 
     args = p.parse_args()
 
+    if args.cmd == "decode-qr":
+        try:
+            info = decode_qr(args.image)
+        except Exception as exc:
+            print(f"error: {exc}")
+            return 1
+        print(json.dumps(info, indent=2))
+        print(f"export PC_AGENT_URL=http://{info['host']}:{info['port']}")
+        print("export PC_AGENT_TOKEN=<token above>")
+        return 0
     if args.cmd == "health":
         return _print_json(*_request("GET", "/health"))
     if args.cmd == "size":

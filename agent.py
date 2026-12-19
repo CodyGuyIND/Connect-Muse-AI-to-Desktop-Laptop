@@ -26,6 +26,7 @@ import io
 import json
 import os
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -271,6 +272,52 @@ def stop_server() -> None:
         server.server_close()
 
 
+def detect_host_ip() -> str:
+    """Best IP for Muse to reach this PC: Tailscale (100.64.0.0/10) first,
+    then LAN IP, then 127.0.0.1."""
+    candidates = []
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip not in candidates:
+                candidates.append(ip)
+    except OSError:
+        pass
+    try:
+        probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        probe.connect(("8.8.8.8", 80))
+        candidates.append(probe.getsockname()[0])
+        probe.close()
+    except OSError:
+        pass
+    for ip in candidates:  # Tailscale range 100.64.x.x - 100.127.x.x
+        parts = ip.split(".")
+        if len(parts) == 4 and parts[0] == "100" and 64 <= int(parts[1]) <= 127:
+            return ip
+    for ip in candidates:
+        if not ip.startswith("127."):
+            return ip
+    return "127.0.0.1"
+
+
+def qr_payload(port: int) -> str:
+    """Connection details Muse reads from the QR photo the user sends."""
+    return json.dumps({
+        "app": "muse-desktop-connector",
+        "v": 1,
+        "host": detect_host_ip(),
+        "port": port,
+        "token": _state["token"],
+    })
+
+
+def make_qr_png(port: int, scale: int = 8) -> bytes:
+    import segno  # pure-python QR generator, in requirements.txt
+    buf = io.BytesIO()
+    segno.make(qr_payload(port), error="m").save(buf, kind="png", scale=scale, border=2)
+    return buf.getvalue()
+
+
 # --------------------------------------------------------------------------
 # GUI (Tkinter, ships with Python on Windows)
 # --------------------------------------------------------------------------
@@ -282,7 +329,7 @@ def run_gui(cfg: dict) -> None:
     _state["token"] = cfg["token"]
     root = tk.Tk()
     root.title("Muse Desktop Connector")
-    root.geometry("480x470")
+    root.geometry("480x520")
     root.resizable(False, False)
 
     status = tk.StringVar(value="Stopped. Press START when you want to give Muse AI access to this PC.")
@@ -314,6 +361,41 @@ def run_gui(cfg: dict) -> None:
         root.clipboard_append(cfg["token"])
         status.set("Token copied. Send it to Muse AI.")
 
+    def show_qr():
+        try:
+            port = int(port_var.get())
+        except ValueError:
+            port = DEFAULT_PORT
+        try:
+            png = make_qr_png(port)
+        except ImportError:
+            messagebox.showerror("QR not available",
+                                 "segno package missing. Run the installer again.")
+            return
+        win = tk.Toplevel(root)
+        win.title("Connect QR — photo bhejo Muse ko")
+        win.resizable(False, False)
+        tk.Label(win, text="Take a photo of this QR with your phone\n"
+                           "and send it to Muse on WhatsApp.\n"
+                           "Muse will connect automatically.",
+                 font=("Segoe UI", 11, "bold")).pack(pady=10)
+        img = tk.PhotoImage(data=png)
+        label = tk.Label(win, image=img)
+        label.image = img  # keep reference
+        label.pack(padx=16)
+        tk.Label(win, text=f"{detect_host_ip()}:{port}  —  send only in your private Muse chat,\n"
+                           "never in a group. Anyone with this QR can control the PC.",
+                 font=("Segoe UI", 9), fg="#b00000").pack(pady=8)
+
+        def save_qr():
+            path = APP_DIR / "connect-qr.png"
+            path.write_bytes(png)
+            status.set(f"QR saved: {path} — send this file to Muse on WhatsApp.")
+            win.destroy()
+
+        tk.Button(win, text="Save QR image file", command=save_qr).pack(pady=(0, 12))
+
+
     def start():
         if _state["server"] is not None:
             status.set("Already running.")
@@ -342,6 +424,9 @@ def run_gui(cfg: dict) -> None:
     tk.Button(btns, text="▶  START", font=("Segoe UI", 12, "bold"),
               bg="#1a9e2c", fg="white", width=14, command=start).pack(side="left", padx=6)
     tk.Button(btns, text="Copy token", width=16, command=copy_token).pack(side="left", padx=6)
+    tk.Button(root, text="Show Connect QR (photo -> WhatsApp -> Muse)",
+              font=("Segoe UI", 11, "bold"), bg="#0b5cad", fg="white",
+              width=42, command=show_qr).pack(pady=(2, 6))
 
     tk.Button(root, text="STOP — DISCONNECT EVERYTHING", font=("Segoe UI", 15, "bold"),
               bg="#d40000", fg="white", width=30, height=2, command=stop).pack(pady=12)

@@ -43,8 +43,12 @@ Next time: double-click the `.bat`, click START. That's it.
 
 You don't need to sit at the PC. Once the agent is running:
 
-1. Open your **Muse AI chat on WhatsApp**.
-2. Send Muse your PC's Tailscale IP and the token from the agent window.
+1. In the agent window, press START, then **"Show Connect QR"**.
+2. **Take a photo of the QR on your laptop/PC screen with your phone**
+   (or use "Save QR image file").
+3. Send that QR photo to your **Muse AI chat on WhatsApp**.
+   Muse reads the QR (IP + port + token) and **connects automatically** —
+   no typing anything.
 3. Just tell Muse what to do, like:
    *"PC par Blender kholo aur screen dikhao"* or
    *"Open my project and render the first frame."*
