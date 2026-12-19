@@ -329,7 +329,7 @@ def run_gui(cfg: dict) -> None:
     _state["token"] = cfg["token"]
     root = tk.Tk()
     root.title("Muse Desktop Connector")
-    root.geometry("480x560")
+    root.geometry("480x600")
     root.resizable(False, False)
 
     status = tk.StringVar(value="Stopped. Press START when you want to give Muse AI access to this PC.")
@@ -403,6 +403,24 @@ def run_gui(cfg: dict) -> None:
         tk.Button(win, text="Save QR image file", command=save_qr).pack(pady=(0, 12))
 
 
+    def copy_connection_text():
+        # Alternative to QR: one line the user pastes into Muse's WhatsApp chat.
+        if _state["server"] is None:
+            lan_var.set(True)
+            start()
+            if _state["server"] is None:
+                return
+        try:
+            port = int(port_var.get())
+        except ValueError:
+            port = DEFAULT_PORT
+        text = (f"Connect my PC: http://{detect_host_ip()}:{port} "
+                f"token={_state['token']}")
+        root.clipboard_clear()
+        root.clipboard_append(text)
+        status.set("Connection text copied. Paste it in your Muse WhatsApp chat.")
+
+
     def start():
         if _state["server"] is not None:
             status.set("Already running.")
@@ -435,7 +453,9 @@ def run_gui(cfg: dict) -> None:
               font=("Segoe UI", 14, "bold"), bg="#0b5cad", fg="white",
               width=42, height=2, command=show_qr).pack(pady=(2, 2))
     tk.Label(root, text="Click, take a photo of the QR, send it to Muse on WhatsApp.",
-             font=("Segoe UI", 9), fg="#555555").pack(pady=(0, 6))
+             font=("Segoe UI", 9), fg="#555555").pack(pady=(0, 4))
+    tk.Button(root, text="Alternative: Copy connection text for WhatsApp",
+              width=42, command=copy_connection_text).pack(pady=(0, 6))
 
     tk.Button(root, text="STOP — DISCONNECT EVERYTHING", font=("Segoe UI", 15, "bold"),
               bg="#d40000", fg="white", width=30, height=2, command=stop).pack(pady=12)

@@ -56,6 +56,14 @@ You don't need to sit at the PC. Once the agent is running:
    and keyboard — you watch progress and screenshots right in WhatsApp.
 5. Done? Press **STOP** on the PC, or tell Muse to stop.
 
+### Alternative ways to connect (no QR)
+
+1. **Copy connection text** — press "Alternative: Copy connection text
+   for WhatsApp" in the agent window, paste the one line into your
+   Muse WhatsApp chat. Muse connects from that.
+2. **Manual** — send Muse your Tailscale IP + the token shown in the
+   agent window, typed yourself.
+
 > ⚠️ Send the token **only in your private Muse chat** — never in a
 > group, never to any other person. Whoever has the token + IP can
 > control the PC while the agent runs.
