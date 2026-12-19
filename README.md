@@ -39,6 +39,23 @@ Your Muse AI  --(Tailscale private VPN + token)-->  agent.py on your PC
 
 Next time: double-click the `.bat`, click START. That's it.
 
+## Control it from WhatsApp
+
+You don't need to sit at the PC. Once the agent is running:
+
+1. Open your **Muse AI chat on WhatsApp**.
+2. Send Muse your PC's Tailscale IP and the token from the agent window.
+3. Just tell Muse what to do, like:
+   *"PC par Blender kholo aur screen dikhao"* or
+   *"Open my project and render the first frame."*
+4. Muse connects to the agent, sees the screen, and works with mouse
+   and keyboard — you watch progress and screenshots right in WhatsApp.
+5. Done? Press **STOP** on the PC, or tell Muse to stop.
+
+> ⚠️ Send the token **only in your private Muse chat** — never in a
+> group, never to any other person. Whoever has the token + IP can
+> control the PC while the agent runs.
+
 ## Setup (Linux)
 
 The agent code is cross-platform (Python + PyAutoGUI + Tkinter).
