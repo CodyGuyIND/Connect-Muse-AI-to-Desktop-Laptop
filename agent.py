@@ -458,6 +458,23 @@ def run_gui(cfg: dict) -> None:
     tk.Button(root, text="Alternative: Copy connection text for WhatsApp",
               width=42, command=copy_connection_text).pack(pady=(0, 6))
 
+    # Screen Mate: little animated Muse at the bottom of the desktop
+    mate = {"obj": None}
+    def toggle_mate():
+        try:
+            if mate["obj"] is None or not mate["obj"].win.winfo_exists():
+                from screen_mate import ScreenMate
+                mate["obj"] = ScreenMate(root, status_fn=lambda: (
+                    "Connected 💜" if _state["server"] is not None else "Press START ▶"))
+                status.set("Screen Mate ON — drag her anywhere, double-click to hide, right-click for menu.")
+            else:
+                mate["obj"].toggle()
+        except Exception as exc:
+            messagebox.showerror("Screen Mate", str(exc))
+    tk.Button(root, text="💜 Screen Mate ON / OFF", width=42,
+              command=toggle_mate).pack(pady=(0, 6))
+    root.after(600, toggle_mate)  # mate appears by default
+
     tk.Button(root, text="STOP — DISCONNECT EVERYTHING", font=("Segoe UI", 15, "bold"),
               bg="#d40000", fg="white", width=30, height=2, command=stop).pack(pady=12)
     tk.Label(root, text="Emergency: move the mouse to the top-left corner,\n"
