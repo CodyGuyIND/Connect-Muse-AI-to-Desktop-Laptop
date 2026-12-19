@@ -95,9 +95,25 @@ All control endpoints need header `X-Agent-Token: <token>`.
   fresh token.
 - Every action is recorded in `agent-audit.log`.
 
+## Supported platforms
+
+| Platform | Status | Notes |
+|---|---|---|
+| Windows 10/11 | ✅ Full | Double-click `install-and-start.bat` |
+| Linux (X11/Xorg) | ✅ Full | Run `./install-and-start.sh`, needs `python3-tk` |
+| Linux (Wayland) | ⚠️ Limited | Compositor blocks global mouse/keyboard + screenshots; use an X11 session |
+| macOS | ⚠️ Untested | Code is cross-platform; macOS will ask for Accessibility + Screen Recording permission for the terminal/Python |
+
 ## Support
 
 If this tool helps you, consider sponsoring the project on GitHub.
+
+> Maintainer note: donations work through
+> [GitHub Sponsors](https://github.com/sponsors) — set up a Sponsors
+> profile (India is a supported region, payout via Stripe to an Indian
+> bank account), and the Sponsor button appears on this repo through
+> `.github/FUNDING.yml`. Donations usually come only after people
+> actually use the tool, so share the repo where Muse AI users hang out.
 
 ## License
 
