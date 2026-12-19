@@ -43,7 +43,7 @@ Next time: double-click the `.bat`, click START. That's it.
 
 You don't need to sit at the PC. Once the agent is running:
 
-1. In the agent window, press START, then **"Show Connect QR"**.
+1. In the agent window, press START, then **"Connect with QR"** (one click — it also starts the agent).
 2. **Take a photo of the QR on your laptop/PC screen with your phone**
    (or use "Save QR image file").
 3. Send that QR photo to your **Muse AI chat on WhatsApp**.

@@ -329,7 +329,7 @@ def run_gui(cfg: dict) -> None:
     _state["token"] = cfg["token"]
     root = tk.Tk()
     root.title("Muse Desktop Connector")
-    root.geometry("480x520")
+    root.geometry("480x560")
     root.resizable(False, False)
 
     status = tk.StringVar(value="Stopped. Press START when you want to give Muse AI access to this PC.")
@@ -362,6 +362,13 @@ def run_gui(cfg: dict) -> None:
         status.set("Token copied. Send it to Muse AI.")
 
     def show_qr():
+        # One click: start the agent (LAN/Tailscale on) and show the QR,
+        # so the photo the user sends Muse connects right away.
+        if _state["server"] is None:
+            lan_var.set(True)
+            start()
+            if _state["server"] is None:
+                return  # start() already showed the error
         try:
             port = int(port_var.get())
         except ValueError:
@@ -424,9 +431,11 @@ def run_gui(cfg: dict) -> None:
     tk.Button(btns, text="▶  START", font=("Segoe UI", 12, "bold"),
               bg="#1a9e2c", fg="white", width=14, command=start).pack(side="left", padx=6)
     tk.Button(btns, text="Copy token", width=16, command=copy_token).pack(side="left", padx=6)
-    tk.Button(root, text="Show Connect QR (photo -> WhatsApp -> Muse)",
-              font=("Segoe UI", 11, "bold"), bg="#0b5cad", fg="white",
-              width=42, command=show_qr).pack(pady=(2, 6))
+    tk.Button(root, text="Connect with QR",
+              font=("Segoe UI", 14, "bold"), bg="#0b5cad", fg="white",
+              width=42, height=2, command=show_qr).pack(pady=(2, 2))
+    tk.Label(root, text="Click, take a photo of the QR, send it to Muse on WhatsApp.",
+             font=("Segoe UI", 9), fg="#555555").pack(pady=(0, 6))
 
     tk.Button(root, text="STOP — DISCONNECT EVERYTHING", font=("Segoe UI", 15, "bold"),
               bg="#d40000", fg="white", width=30, height=2, command=stop).pack(pady=12)
