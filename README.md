@@ -59,8 +59,12 @@ You don't need to sit at the PC. Once the agent is running:
 ### Alternative ways to connect (no QR)
 
 1. **Copy connection text** — press "Alternative: Copy connection text
-   for WhatsApp" in the agent window, paste the one line into your
-   Muse WhatsApp chat. Muse connects from that.
+   for WhatsApp" in the agent window, then paste the one line into your
+   Muse WhatsApp chat. Copy happens on the PC, so paste needs WhatsApp
+   on the PC too: open **web.whatsapp.com** in the PC browser and scan
+   the QR once with your phone (WhatsApp > Linked devices). After that,
+   paste works. No WhatsApp on PC? Use the **QR photo** way above —
+   that needs only your phone.
 2. **Manual** — send Muse your Tailscale IP + the token shown in the
    agent window, typed yourself.
 

@@ -418,7 +418,8 @@ def run_gui(cfg: dict) -> None:
                 f"token={_state['token']}")
         root.clipboard_clear()
         root.clipboard_append(text)
-        status.set("Connection text copied. Paste it in your Muse WhatsApp chat.")
+        status.set("Copied. Paste it in Muse WhatsApp chat — on this PC use "
+                   "web.whatsapp.com (scan once with your phone), or use the QR photo instead.")
 
 
     def start():
