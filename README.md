@@ -39,6 +39,21 @@ Your Muse AI  --(Tailscale private VPN + token)-->  agent.py on your PC
 
 Next time: double-click the `.bat`, click START. That's it.
 
+## Setup (Linux)
+
+The agent code is cross-platform (Python + PyAutoGUI + Tkinter).
+
+1. Install Python 3 with Tkinter, e.g. on Ubuntu/Debian:
+   `sudo apt install python3 python3-venv python3-tk`
+2. Download this repo as ZIP and unzip it.
+3. Run `./install-and-start.sh`, then click **START**.
+4. Same Tailscale + token steps as Windows.
+
+**Wayland note:** PyAutoGUI needs an **X11/Xorg session** on Linux.
+On Wayland, global mouse/keyboard control and screenshots of other apps
+are blocked by the compositor, so log in with an X11 session for full
+control. The setup script warns you if it detects Wayland.
+
 ## Stop anytime
 
 - Click the big red **STOP** button, or
