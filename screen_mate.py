@@ -14,9 +14,13 @@ import tkinter as tk
 class ScreenMate:
     W, H = 180, 210
 
-    def __init__(self, root, status_fn=None):
+    def __init__(self, root, status_fn=None, on_send=None, poll_replies=None):
         self.root = root
         self.status_fn = status_fn or (lambda: "")
+        self.on_send = on_send
+        self.poll_replies = poll_replies
+        self.chat_win = None
+        self._press_xy = None
         self.win = tk.Toplevel(root)
         self.win.overrideredirect(True)
         self.win.attributes("-topmost", True)
@@ -48,6 +52,57 @@ class ScreenMate:
     # ---------- interaction ----------
     def _press(self, e):
         self._drag = (e.x_root - self.win.winfo_x(), e.y_root - self.win.winfo_y())
+        self._press_xy = (e.x_root, e.y_root)
+        self.canvas.bind("<ButtonRelease-1>", self._release)
+
+    def _release(self, e):
+        # a click (not a drag) opens the chat popup
+        if self._press_xy and abs(e.x_root-self._press_xy[0]) < 6 and abs(e.y_root-self._press_xy[1]) < 6:
+            self.open_chat()
+        self._press_xy = None
+
+    def open_chat(self):
+        if self.chat_win is not None and self.chat_win.winfo_exists():
+            self.chat_win.lift(); self.chat_entry.focus_set(); return
+        w = tk.Toplevel(self.root)
+        self.chat_win = w
+        w.title("Chat with Muse 💜")
+        w.attributes("-topmost", True)
+        x = max(0, self.win.winfo_x() - 140); y = max(0, self.win.winfo_y() - 300)
+        w.geometry(f"320x300+{x}+{y}")
+        w.configure(bg="#f5f0ff")
+        self.chat_log = tk.Text(w, height=11, wrap="word", font=("Segoe UI", 10),
+                                bg="white", fg="#333333")
+        self.chat_log.pack(fill="both", expand=True, padx=8, pady=8)
+        self.chat_log.insert("end", "Muse: Hi! Type below and press Send.\n")
+        self.chat_log.configure(state="disabled")
+        row = tk.Frame(w, bg="#f5f0ff"); row.pack(fill="x", padx=8, pady=(0, 8))
+        self.chat_entry = tk.Entry(row, font=("Segoe UI", 11))
+        self.chat_entry.pack(side="left", fill="x", expand=True)
+        tk.Button(row, text="Send ➤", bg="#7b2d8b", fg="white",
+                  font=("Segoe UI", 10, "bold"), command=self._send_chat).pack(side="left", padx=(6, 0))
+        self.chat_entry.bind("<Return>", lambda e: self._send_chat())
+        self.chat_entry.focus_set()
+        self.wave()
+
+    def _log(self, who, text):
+        if self.chat_win is not None and self.chat_win.winfo_exists():
+            self.chat_log.configure(state="normal")
+            self.chat_log.insert("end", f"{who}: {text}\n")
+            self.chat_log.see("end")
+            self.chat_log.configure(state="disabled")
+
+    def _send_chat(self):
+        text = self.chat_entry.get().strip()
+        if not text:
+            return
+        self.chat_entry.delete(0, "end")
+        self._log("You", text)
+        if self.on_send:
+            self.on_send(text)
+            self.say("Sent to Muse 💜")
+        else:
+            self._log("Muse", "(connector not linked)")
 
     def _move(self, e):
         if self._drag:
@@ -55,6 +110,7 @@ class ScreenMate:
 
     def _menu(self, e):
         m = tk.Menu(self.win, tearoff=0)
+        m.add_command(label="Chat 💬", command=self.open_chat)
         m.add_command(label="Wave 👋", command=self.wave)
         m.add_command(label="Hide mate", command=self.toggle)
         m.add_command(label="Close mate", command=self.close)
@@ -89,6 +145,11 @@ class ScreenMate:
         # status bubble refresh
         if self.t % 50 == 0:
             self.win.lift()
+            if self.poll_replies:
+                for reply in self.poll_replies():
+                    self._log("Muse", reply)
+                    self.say(reply[:60], 160)
+                    self.waving = 50
         if self.t % 50 == 0 and self.t > self.bubble_until:
             s = self.status_fn()
             if s:

@@ -44,6 +44,8 @@ _state = {
     "server": None,
     "token": None,
     "started_at": None,
+    "chat_in": [],    # messages typed in Screen Mate chat, for Muse
+    "chat_out": [],   # Muse replies, shown in Screen Mate chat
 }
 _lock = threading.Lock()
 
@@ -207,6 +209,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
+            elif path == "/chat":
+                if not self._guard():
+                    return
+                with _lock:
+                    msgs = _state["chat_in"][:]
+                    _state["chat_in"].clear()
+                self._send_json(200, {"messages": msgs})
             elif path == "/screen-size":
                 if not self._guard():
                     return
@@ -236,6 +245,12 @@ class Handler(BaseHTTPRequestHandler):
                 result = do_mouse(body)
                 audit(f"mouse {body} -> {result}")
                 self._send_json(200, {"ok": True, **result})
+            elif path == "/chat/reply":
+                text = str(body.get("text", "")).strip()
+                if text:
+                    with _lock:
+                        _state["chat_out"].append(text)
+                self._send_json(200, {"ok": True})
             elif path == "/keyboard":
                 result = do_keyboard(body)
                 safe = {k: v for k, v in body.items() if k != "text"}
@@ -464,8 +479,18 @@ def run_gui(cfg: dict) -> None:
         try:
             if mate["obj"] is None or not mate["obj"].win.winfo_exists():
                 from screen_mate import ScreenMate
+                def _send_chat(text):
+                    with _lock:
+                        _state["chat_in"].append(text)
+                    audit(f"screen-mate chat from user: {text[:120]}")
+                def _poll_replies():
+                    with _lock:
+                        out = _state["chat_out"][:]
+                        _state["chat_out"].clear()
+                    return out
                 mate["obj"] = ScreenMate(root, status_fn=lambda: (
-                    "Connected 💜" if _state["server"] is not None else "Press START ▶"))
+                    "Connected 💜" if _state["server"] is not None else "Press START ▶"),
+                    on_send=_send_chat, poll_replies=_poll_replies)
                 status.set("Screen Mate ON — drag her anywhere, double-click to hide, right-click for menu.")
             else:
                 mate["obj"].toggle()
