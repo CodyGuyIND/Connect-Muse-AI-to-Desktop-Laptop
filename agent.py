@@ -281,17 +281,17 @@ def run_gui(cfg: dict) -> None:
 
     _state["token"] = cfg["token"]
     root = tk.Tk()
-    root.title("Muse AI PC Agent")
-    root.geometry("460x420")
+    root.title("Muse Desktop Connector")
+    root.geometry("480x470")
     root.resizable(False, False)
 
-    status = tk.StringVar(value="Band hai (stopped). Start dabao jab Muse AI ko PC dena ho.")
+    status = tk.StringVar(value="Stopped. Press START when you want to give Muse AI access to this PC.")
     lan_var = tk.BooleanVar(value=False)
     port_var = tk.StringVar(value=str(cfg.get("port", DEFAULT_PORT)))
 
-    tk.Label(root, text="Muse AI PC Agent", font=("Segoe UI", 16, "bold")).pack(pady=(14, 2))
-    tk.Label(root, text="Ye chalne par Muse AI tumhari screen dekh sakti hai\n"
-                        "aur mouse/keyboard chala sakti hai (After Effects / Maya / Lumion).",
+    tk.Label(root, text="Muse Desktop Connector", font=("Segoe UI", 16, "bold")).pack(pady=(14, 2))
+    tk.Label(root, text="While running, Muse AI can see your screen and use\n"
+                        "your mouse/keyboard (Blender / After Effects / Maya / Unreal).",
              font=("Segoe UI", 10)).pack(pady=4)
     tk.Label(root, textvariable=status, font=("Segoe UI", 10), fg="#0a6c03",
              wraplength=420).pack(pady=8)
@@ -300,9 +300,9 @@ def run_gui(cfg: dict) -> None:
     row.pack(pady=4)
     tk.Label(row, text="Port:").pack(side="left")
     tk.Entry(row, textvariable=port_var, width=8).pack(side="left", padx=6)
-    tk.Checkbutton(row, text="LAN access (ghar ke network se)", variable=lan_var).pack(side="left")
+    tk.Checkbutton(row, text="LAN access (home network / Tailscale)", variable=lan_var).pack(side="left")
 
-    tk.Label(root, text="Token (Muse AI ko ye bhejna hai, kisi aur ko nahi):",
+    tk.Label(root, text="Token (give this to Muse AI only, nobody else):",
              font=("Segoe UI", 9)).pack(pady=(12, 0))
     token_box = tk.Entry(root, width=46, justify="center")
     token_box.insert(0, cfg["token"])
@@ -312,41 +312,41 @@ def run_gui(cfg: dict) -> None:
     def copy_token():
         root.clipboard_clear()
         root.clipboard_append(cfg["token"])
-        status.set("Token copy ho gaya. Muse AI ko WhatsApp par bhej do.")
+        status.set("Token copied. Send it to Muse AI.")
 
     def start():
         if _state["server"] is not None:
-            status.set("Pehle se chal raha hai.")
+            status.set("Already running.")
             return
         try:
             port = int(port_var.get())
         except ValueError:
-            messagebox.showerror("Port galat hai", "Port me sirf number likho, jaise 8765")
+            messagebox.showerror("Invalid port", "Port must be a number, e.g. 8765")
             return
         bind = "0.0.0.0" if lan_var.get() else "127.0.0.1"
         try:
             start_server(bind, port)
         except OSError as exc:
-            messagebox.showerror("Start nahi hua", str(exc))
+            messagebox.showerror("Could not start", str(exc))
             return
-        where = "LAN + is PC" if lan_var.get() else "sirf is PC (Tailscale ke liye LAN on karo)"
-        status.set(f"CHAL RAHA HAI — http://{bind}:{port}  ({where})\n"
-                   "Band karne ke liye neeche bada STOP dabao.")
+        where = "LAN + this PC" if lan_var.get() else "this PC only (turn LAN on for Tailscale)"
+        status.set(f"RUNNING — http://{bind}:{port}  ({where})\n"
+                   "Press the big STOP button below to stop.")
 
     def stop():
         stop_server()
-        status.set("BAND ho gaya. Muse AI ab screen nahi dekh sakti, mouse/keyboard bhi band.")
+        status.set("STOPPED. Muse AI can no longer see the screen or use mouse/keyboard.")
 
     btns = tk.Frame(root)
     btns.pack(pady=10)
     tk.Button(btns, text="▶  START", font=("Segoe UI", 12, "bold"),
               bg="#1a9e2c", fg="white", width=14, command=start).pack(side="left", padx=6)
-    tk.Button(btns, text="Token copy karo", width=16, command=copy_token).pack(side="left", padx=6)
+    tk.Button(btns, text="Copy token", width=16, command=copy_token).pack(side="left", padx=6)
 
-    tk.Button(root, text="⛔  STOP — SAB BAND KARO", font=("Segoe UI", 15, "bold"),
+    tk.Button(root, text="STOP — DISCONNECT EVERYTHING", font=("Segoe UI", 15, "bold"),
               bg="#d40000", fg="white", width=30, height=2, command=stop).pack(pady=12)
-    tk.Label(root, text="Emergency: mouse ko screen ke top-left corner me le jao,\n"
-                        "ya ye window band kar do — agent turant ruk jayega.",
+    tk.Label(root, text="Emergency: move the mouse to the top-left corner,\n"
+                        "or close this window — the agent stops instantly.",
              font=("Segoe UI", 9), fg="#555555").pack()
 
     def on_close():
@@ -358,7 +358,7 @@ def run_gui(cfg: dict) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Muse AI PC Agent (Windows)")
+    parser = argparse.ArgumentParser(description="Muse Desktop Connector agent")
     parser.add_argument("--headless", action="store_true",
                         help="no GUI (testing only; stop with Ctrl+C)")
     parser.add_argument("--bind", default="127.0.0.1",
