@@ -1,5 +1,13 @@
 # Muse Desktop Connector
 
+## ▶ Watch the tutorial
+
+
+
+https://github.com/user-attachments/assets/38fbfd14-c9ea-4bf1-9089-2551106d6aa0
+
+
+
 Connect your Muse AI assistant to your Windows desktop or laptop, so it can
 see your screen and use your mouse and keyboard to work in apps like
 Blender, After Effects, Maya, Unreal Engine, and more — while you watch,
